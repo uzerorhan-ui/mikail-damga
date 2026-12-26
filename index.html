@@ -488,3 +488,57 @@ setInterval(()=>{if(runDue())view()},60000);
 </script>
 
 
+<script>
+(function () {
+  const API_URL = "https://script.google.com/macros/s/AKfycbz_REPLACE/exec";
+
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (/mikail|damga|demo|cards/i.test(k)) localStorage.removeItem(k);
+    });
+  } catch (_) {}
+
+  function hideDemoRows() {
+    const liveWrap = document.getElementById("sheets-live-wrap");
+    const hasLiveCards = Array.isArray(window.__MIKAIL_CARDS__) && window.__MIKAIL_CARDS__.length > 0;
+    if (!hasLiveCards) return;
+
+    document.querySelectorAll("body *").forEach(el => {
+      if (liveWrap && liveWrap.contains(el)) return;
+      if (el.children.length > 0) return;
+      const t = (el.textContent || "").trim();
+      if (/^(Derya|Elif|Anna|Selin)\s*\(örnek\)$/i.test(t)) {
+        const card = el.closest("article, .card, .row, .item, li, div");
+        if (card && card !== document.body && (!liveWrap || !liveWrap.contains(card))) {
+          card.style.display = "none";
+        }
+      }
+    });
+  }
+
+  async function refreshLiveAndClean() {
+    if (!API_URL || API_URL.includes("EXEC_URL")) return;
+    try {
+      const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const raw = await res.text();
+      if (raw.trim().startsWith("<")) return;
+      const data = JSON.parse(raw);
+      if (data && data.ok && Array.isArray(data.cards) && data.cards.length) {
+        window.__MIKAIL_CARDS__ = data.cards;
+        hideDemoRows();
+      }
+    } catch (_) {}
+  }
+
+  const obs = new MutationObserver(() => hideDemoRows());
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      obs.observe(document.body, { childList: true, subtree: true });
+      refreshLiveAndClean();
+    });
+  } else {
+    obs.observe(document.body, { childList: true, subtree: true });
+    refreshLiveAndClean();
+  }
+})();
+</script>
