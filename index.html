@@ -123,7 +123,7 @@
 
       <div class="toolbar">
         <input id="q" type="search" placeholder="Ad veya telefon ara..." />
-        <input id="pin" type="password" inputmode="numeric" placeholder="Personel PIN (1234)" value="1234" />
+        <input id="pin" type="password" inputmode="numeric" placeholder="Personel PIN girin" value="" />
         <button id="btn-refresh" class="ghost" type="button">Yenile</button>
       </div>
 
@@ -266,8 +266,7 @@
     }
 
     async function sendAction(payload) {
-      const pin = (document.getElementById("pin").value || "").trim();
-      if (!pin) {
+      const pinEl = document.getElementById("pin"); const pin = (pinEl.value || "").trim(); if (!pin) { pinEl.focus();
         setStatus("İşlem için personel PIN (1234) girin.", "err");
         return;
       }
@@ -326,5 +325,6 @@
   </script>
 </body>
 </html>
+
 
 
