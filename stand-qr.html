@@ -1,0 +1,61 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mikail Hair Salon — Damlataş Yeni QR Standı</title>
+  <style>
+    body{margin:0;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:#120d16;color:#f5f3f7}
+    .sheet{max-width:860px;margin:0 auto;background:#1b1322;border:1px solid #3c2b4a;border-radius:24px;padding:28px}
+    .head{text-align:center;margin-bottom:24px}
+    .brand{font-size:28px;font-weight:800;letter-spacing:.06em;color:#f3c6a5}
+    .sub{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:999px;background:#2d203a;color:#f5d0fe;font-size:13px;font-weight:700}
+    .camp{margin-top:10px;font-size:13px;color:#c9c2d1;letter-spacing:.04em}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+    .card{background:#241930;border:1px solid #59436b;border-radius:20px;padding:24px;text-align:center}
+    .pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;background:#e96ca7;color:#180d1d}
+    .pill.admin{background:#f3c6a5;color:#180d1d}
+    h2{margin:14px 0 6px;font-size:22px}
+    p{margin:0 0 14px;font-size:13px;color:#d6cfe0;line-height:1.45}
+    .qr{width:220px;height:220px;margin:0 auto;padding:12px;background:#fff;border-radius:16px}
+    .url{margin-top:12px;font-size:11px;color:#b8aec6;word-break:break-all}
+    .foot{margin-top:22px;text-align:center;font-size:13px;color:#e7dce9}
+    @media print{body{background:#fff;padding:0}.sheet{background:#fff;color:#111;border:none}.card{background:#fff;color:#111;border:1px solid #ddd}}
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="head">
+      <div class="brand">MİKAİL HAIR SALON</div>
+      <div class="sub">DAMLATAŞ ŞUBESİ</div>
+      <div class="camp">DİJİTAL DAMGA KARTI · PROTEZ TIRNAK KAMPANYASI</div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <span class="pill">MÜŞTERİ QR</span>
+        <h2>Damga Kartınızı Görüntüleyin</h2>
+        <p>Salt okunur müşteri ekranı. Puanınızı ve hediyelerinizi takip etmek için okutun.</p>
+        <div class="qr" id="qr-musteri"></div>
+        <div class="url" id="url-musteri"></div>
+      </div>
+      <div class="card">
+        <span class="pill admin">YÖNETİCİ &amp; PERSONEL QR</span>
+        <h2>Damga Onay &amp; Yönetim Paneli</h2>
+        <p>Sadece yetkili personel (Hüseyin) kullanımı içindir.</p>
+        <div class="qr" id="qr-yonetici"></div>
+        <div class="url" id="url-yonetici"></div>
+      </div>
+    </div>
+    <div class="foot">6 Damga Biriktir, Hediyeni Kazan! · Kampanya: Protez Tırnak · Onay: Hüseyin</div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    const musteriUrl = "https://uzerorhan-ui.github.io/mikail-damga/musteri.html?sube=Damlata%C5%9F&kampanya=protez-tirnak";
+    const yoneticiUrl = "https://uzerorhan-ui.github.io/mikail-damga/?sube=Damlata%C5%9F&personel=H%C3%BCseyin&kampanya=protez-tirnak";
+    document.getElementById("url-musteri").textContent = musteriUrl;
+    document.getElementById("url-yonetici").textContent = yoneticiUrl;
+    new QRCode(document.getElementById("qr-musteri"), { text: musteriUrl, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+    new QRCode(document.getElementById("qr-yonetici"), { text: yoneticiUrl, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  </script>
+</body>
+</html>
