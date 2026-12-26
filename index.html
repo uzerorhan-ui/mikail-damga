@@ -328,3 +328,68 @@ setInterval(()=>{if(runDue())view()},60000);
 })();
 </script>
 
+<script>
+(function () {
+  const API_URL = "GERCEK_EXEC_URL";
+  if (!API_URL || API_URL.startsWith("GERCEK_") || API_URL.startsWith("YOUR_")) return;
+
+  function renderLiveBanner(cards) {
+    const list = cards.filter(c =>
+      String(c.sube || "").toLowerCase().includes("damlata") ||
+      String(c.kampanya || "").toLowerCase().includes("protez")
+    );
+    const items = list.length ? list : cards;
+    if (!items.length) return;
+
+    let wrap = document.getElementById("sheets-live-wrap");
+    if (!wrap) {
+      wrap = document.createElement("section");
+      wrap.id = "sheets-live-wrap";
+      wrap.style.cssText = "margin:16px;padding:14px;border-radius:16px;background:#241930;border:1px solid #e96ca7;color:#f5f3f7";
+      document.body.prepend(wrap);
+    }
+
+    wrap.innerHTML = `<div style="font-weight:700;margin-bottom:10px;color:#f3c6a5">Canlı Google Sheets (Damlataş · Hüseyin)</div>` +
+      items.map(c => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;margin-bottom:8px;border-radius:12px;background:#181022">
+          <div>
+            <div style="font-weight:700">${c.ad}</div>
+            <div style="font-size:12px;color:#cfc6dc">${c.tel} · ${c.damga}/${c.hedef} damga · ${c.hediye} hediye</div>
+          </div>
+          <button type="button" data-sheets-tel="${c.tel}" data-sheets-ad="${c.ad}" style="padding:8px 12px;border-radius:10px;border:0;background:#e96ca7;color:#180d1d;font-weight:700">Damga ver</button>
+        </div>
+      `).join("");
+  }
+
+  async function loadSheets() {
+    try {
+      const r = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const d = await r.json();
+      if (d && d.ok && Array.isArray(d.cards)) renderLiveBanner(d.cards);
+    } catch (e) { console.warn(e); }
+  }
+
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-sheets-tel]");
+    if (!btn) return;
+    const pin = prompt("Personel PIN (Hüseyin):");
+    if (!pin) return;
+    const tel = btn.getAttribute("data-sheets-tel");
+    const ad = btn.getAttribute("data-sheets-ad");
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ pin, tel, ad, action: "stamp", sube: "Damlataş", kampanya: "Protez Tırnak" })
+    });
+    const out = await res.json();
+    alert(out.ok ? `Güncellendi: ${out.damga}/${out.hedef} damga` : (out.error || "Hata"));
+    loadSheets();
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadSheets);
+  } else {
+    loadSheets();
+  }
+})();
+</script>
