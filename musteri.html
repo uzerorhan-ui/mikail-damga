@@ -22,14 +22,14 @@
   <div class="wrap">
     <span class="badge">Şube: Damlataş · Kampanya: Protez Tırnak</span>
     <h1>Mikail Hair Salon Damga Kartı</h1>
-    <p>Salt okunur müşteri ekranı. Damga onayı yalnızca yetkili personel (Hüseyin) tarafından verilir.</p>
-    <div class="meta">Onaylı Personel: Hüseyin</div>
+    <p>Salt okunur müşteri ekranı. Damga onayı yalnızca yetkili personel (Mikail) tarafından verilir.</p>
+    <div class="meta">Onaylı Personel: Mikail</div>
     <input id="search" type="search" placeholder="Ad veya telefon ile kartınızı bulun (ör. Derya)" />
     <div class="card" id="result"></div>
   </div>
   <script>
     const demoCards = [
-      { ad: "Derya (örnek)", tel: "0500 000 00 01", damga: 2, hedef: 6, hediye: 0 },
+      { ad: "", tel: "0500 000 00 01", damga: 2, hedef: 6, hediye: 0 },
       { ad: "Elif (örnek)", tel: "0500 000 00 02", damga: 5, hedef: 6, hediye: 1 }
     ];
     function render(q = "") {
@@ -53,7 +53,7 @@
 
 <script>
 (function () {
-  const API_URL = "YOUR_EXEC_URL";
+  const API_URL = "https://script.google.com/macros/s/AKfycbyiicYKTwadTztclXkMoTrRoVp_-btM_akmyZ_PRpIzKFk5v7qNTKD51HWK5B8DqYDp/exec";
   const params = new URLSearchParams(location.search);
   const sube = (params.get("sube") || "Damlataş").toLowerCase();
   const kampanya = (params.get("kampanya") || "protez-tirnak").replace(/-/g, " ").toLowerCase();
@@ -124,3 +124,4 @@
   });
 })();
 </script>
+
