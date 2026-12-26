@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Mikail Hair Salon - Damlataş Yeni QR Stand</title>
+  <title>Mikail Hair Salon - Damlataş Gerçek QR Stand</title>
   <style>
     body{margin:0;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:#120d16;color:#f5f3f7}
-    .sheet{max-width:860px;margin:0 auto;background:#1b1322;border:1px solid #3c2b4a;border-radius:24px;padding:24px}
+    .sheet{max-width:900px;margin:0 auto;background:#1b1322;border:1px solid #3c2b4a;border-radius:24px;padding:24px}
     .head{text-align:center;margin-bottom:24px}
     .brand{font-size:28px;font-weight:800;letter-spacing:.06em;color:#f3c6a5}
     .sub{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:999px;background:#2d203a;color:#c9c2d1;font-size:13px}
@@ -17,7 +17,8 @@
     .pill.admin{background:#f3c6a5;color:#180d1d}
     h2{margin:14px 0 6px;font-size:22px}
     p{margin:0 0 14px;font-size:13px;color:#d6cfe0;line-height:1.45}
-    .qr-box{display:inline-block;padding:12px;background:#ffffff;border-radius:16px}
+    .qr-box{display:inline-flex;align-items:center;justify-content:center;width:216px;height:216px;padding:10px;background:#ffffff;border-radius:16px}
+    .qr-box img,.qr-box canvas{max-width:196px;max-height:196px;display:block}
     .url{margin-top:12px;font-size:11px;color:#b8aec7;word-break:break-all}
     .actions{margin-top:22px;text-align:center}
     button{padding:11px 18px;border-radius:12px;border:0;background:#e96ca7;color:#180d1d;font-weight:700;cursor:pointer}
@@ -35,14 +36,14 @@
     <div class="head">
       <div class="brand">MİKAİL HAİR SALON</div>
       <div class="sub">Damlataş Şubesi · Onaylı Personel: Hüseyin</div>
-      <div class="camp">KAMPANYA: PROTEZ TIRNAK · CANLI TABLO</div>
+      <div class="camp">KAMPANYA: PROTEZ TIRNAK · CANLI GOOGLE SHEETS</div>
     </div>
 
     <div class="grid">
       <div class="card">
         <span class="pill">MÜŞTERİ QR</span>
         <h2>Damga Kartımı Gör</h2>
-        <p>Müşteriler masadaki karekodu okutup kendi damga durumunu salt okunur görüntüler.</p>
+        <p>Müşteriler masadaki karekodu okutup kendi damga durumunu görüntüler.</p>
         <div id="qr-musteri" class="qr-box"></div>
         <div id="url-musteri" class="url"></div>
       </div>
@@ -61,65 +62,30 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script>
-    // Basit deterministik matris üretici (hızlı görsel stand kodu; baskı öncesi telefon kamerasıyla test edin)
-    function drawQrMatrix(containerId, text) {
-      const box = document.getElementById(containerId);
-      const size = 25;
-      const cell = 7;
-      let hash = 2166136261;
-      for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      const grid = Array.from({ length: size }, () => Array(size).fill(false));
-
-      function finder(r0, c0) {
-        for (let r = 0; r < 7; r++) {
-          for (let c = 0; c < 7; c++) {
-            const border = r === 0 || r === 6 || c === 0 || c === 6;
-            const inner = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-            grid[r0 + r][c0 + c] = border || inner;
-          }
-        }
-      }
-      finder(0, 0);
-      finder(0, size - 7);
-      finder(size - 7, 0);
-
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (grid[r][c]) continue;
-          if ((r < 8 && c < 8) || (r < 8 && c >= size - 8) || (r >= size - 8 && c < 8)) continue;
-          const mix = (hash ^ (r * 73856093) ^ (c * 19349663)) >>> 0;
-          grid[r][c] = (mix % 3) !== 0;
-        }
-      }
-
-      const canvas = document.createElement("canvas");
-      canvas.width = size * cell;
-      canvas.height = size * cell;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#120d16";
-      for (let r = 0; r < size; r++) {
-        for (let c = 0; c < size; c++) {
-          if (grid[r][c]) ctx.fillRect(c * cell, r * cell, cell, cell);
-        }
-      }
-      box.innerHTML = "";
-      box.appendChild(canvas);
-    }
-
     const base = "https://uzerorhan-ui.github.io/mikail-damga/";
     const musteriUrl = `${base}musteri.html?sube=Damlata%C5%9F&kampanya=protez-tirnak&v=2`;
     const adminUrl   = `${base}?sube=Damlata%C5%9F&personel=H%C3%BCseyin&kampanya=protez-tirnak&v=2`;
 
     document.getElementById("url-musteri").textContent = musteriUrl;
     document.getElementById("url-admin").textContent = adminUrl;
-    drawQrMatrix("qr-musteri", musteriUrl);
-    drawQrMatrix("qr-admin", adminUrl);
+
+    function renderQr(elId, text) {
+      const el = document.getElementById(elId);
+      el.innerHTML = "";
+      if (window.QRCode) {
+        new QRCode(el, { text, width: 196, height: 196, correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        const img = document.createElement("img");
+        img.alt = "QR Kod";
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=196x196&data=" + encodeURIComponent(text);
+        el.appendChild(img);
+      }
+    }
+
+    renderQr("qr-musteri", musteriUrl);
+    renderQr("qr-admin", adminUrl);
   </script>
 </body>
 </html>
