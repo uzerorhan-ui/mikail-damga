@@ -68,8 +68,8 @@
     h2 { margin: 14px 0 6px; font-size: 22px; }
     p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
     .qr-box {
-      width: 228px;
-      height: 228px;
+      width: 232px;
+      height: 232px;
       margin: 0 auto 14px;
       padding: 12px;
       border-radius: 16px;
@@ -106,7 +106,7 @@
       <section class="card">
         <span class="pill">MÜŞTERİ QR</span>
         <h2>Damga Kartımı Gör</h2>
-        <p>Kamerayı okutarak Protez Tırnak damga durumunu ve kalan hediye hakkını görüntüle.</p>
+        <p>Telefon numaranı yazarak kendi Protez Tırnak damga kartını görüntüle.</p>
         <div class="qr-box"><img id="qr-customer" alt="Müşteri QR Kodu" /></div>
         <div class="url" id="url-customer"></div>
       </section>
@@ -114,7 +114,7 @@
       <section class="card">
         <span class="pill admin">YÖNETİCİ / PERSONEL QR</span>
         <h2>Damga Ver &amp; Panel</h2>
-        <p>Mikail için canlı paneli açar. Damga ver ve Hediye kullan işlemlerinde PIN (1234) istenir.</p>
+        <p>Mikail için canlı paneli açar. Damga ver ve Hediye kullan işlemlerinde PIN istenir.</p>
         <div class="qr-box"><img id="qr-admin" alt="Yönetici QR Kodu" /></div>
         <div class="url" id="url-admin"></div>
       </section>
@@ -122,10 +122,10 @@
   </div>
 
   <script>
-    const customerUrl = "https://uzerorhan-ui.github.io/mikail-damga/musteri.html?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=23";
-    const adminUrl    = "https://uzerorhan-ui.github.io/mikail-damga/?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=23";
+    const customerUrl = "https://uzerorhan-ui.github.io/mikail-damga/musteri.html?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=24";
+    const adminUrl    = "https://uzerorhan-ui.github.io/mikail-damga/?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=24";
 
-    const makeQr = (u) => `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=6&data=${encodeURIComponent(u)}`;
+    const makeQr = (u) => `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=6&data=${encodeURIComponent(u)}`;
 
     document.getElementById("url-customer").textContent = customerUrl;
     document.getElementById("url-admin").textContent = adminUrl;
