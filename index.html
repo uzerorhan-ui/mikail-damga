@@ -662,3 +662,20 @@ setInterval(()=>{if(runDue())view()},60000);
   setInterval(hideDemoNow, 800);
 })();
 </script>
+<script>
+(function () {
+  function cleanOrphanButtons() {
+    document.querySelectorAll("button, select").forEach(el => {
+      if (el.closest("#sheets-live-wrap")) return;
+      const box = el.closest("article, li, .card, .item, .row, div");
+      if (!box || box.querySelector("input, form")) return;
+      const txt = (box.textContent || "").trim();
+      if (/^(Hediyeyi kullandır|Damga ver|Dip boya|İzinler ve bilgiler|\s*)+$/.test(txt.replace(/\s+/g, " "))) {
+        box.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+  cleanOrphanButtons();
+  new MutationObserver(cleanOrphanButtons).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
