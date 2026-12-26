@@ -393,53 +393,42 @@ setInterval(()=>{if(runDue())view()},60000);
   }
 })();
 </script>
+
 <script>
 (function () {
-  function injectProtezTirnak() {
+  function fixSelects() {
     document.querySelectorAll("select").forEach(sel => {
       const opts = Array.from(sel.options || []);
-      const textBlob = opts.map(o => (o.textContent || "").toLowerCase()).join(" ");
-      const isFilterSelect = textBlob.includes("tüm müşteriler") || textBlob.includes("dip boya") || textBlob.includes("damlataş");
-      if (!isFilterSelect) return;
+      const isBranchSelect = opts.some(o => (o.textContent || "").trim() === "Damlataş") &&
+                             opts.some(o => (o.textContent || "").trim() === "Gold");
 
-      if (!opts.some(o => (o.value || o.textContent || "").toLowerCase().includes("protez"))) {
+      if (isBranchSelect) {
+        opts.forEach(o => {
+          if ((o.value || o.textContent || "").toLowerCase().includes("protez")) o.remove();
+        });
+        const damlatas = Array.from(sel.options).find(o => (o.textContent || "").trim() === "Damlataş");
+        if (damlatas && sel.value !== damlatas.value) {
+          sel.value = damlatas.value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        return;
+      }
+
+      const isFilterSelect = opts.some(o => (o.textContent || "").includes("Tüm müşteriler"));
+      if (isFilterSelect && !opts.some(o => (o.value || "").toLowerCase().includes("protez"))) {
         const opt = document.createElement("option");
         opt.value = "protez-tirnak";
         opt.textContent = "Protez Tırnak";
         sel.appendChild(opt);
       }
-
-      const params = new URLSearchParams(location.search);
-      const kamp = (params.get("kampanya") || "").toLowerCase();
-      if (kamp.includes("protez") && sel.value !== "protez-tirnak") {
-        const target = Array.from(sel.options).find(o =>
-          (o.value || o.textContent || "").toLowerCase().includes("protez")
-        );
-        if (target) {
-          sel.value = target.value;
-          sel.dispatchEvent(new Event("change", { bubbles: true }));
-        }
-      }
-    });
-
-    document.querySelectorAll("select").forEach(sel => {
-      const opts = Array.from(sel.options || []);
-      if (opts.some(o => (o.textContent || "").trim().toLowerCase() === "dip boya")) {
-        if (!opts.some(o => (o.value || o.textContent || "").toLowerCase().includes("protez"))) {
-          const opt = document.createElement("option");
-          opt.value = "Protez Tırnak";
-          opt.textContent = "Protez Tırnak";
-          sel.prepend(opt);
-        }
-      }
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", injectProtezTirnak);
+    document.addEventListener("DOMContentLoaded", fixSelects);
   } else {
-    injectProtezTirnak();
+    fixSelects();
   }
-  setTimeout(injectProtezTirnak, 600);
+  setTimeout(fixSelects, 500);
 })();
 </script>
