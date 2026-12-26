@@ -1,0 +1,91 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mikail Hair Salon - Damlataş Protez Tırnak QR</title>
+  <style>
+    body{margin:0;padding:24px;font-family:system-ui,-apple-system,sans-serif;background:#120d16;color:#f5f3f7}
+    .sheet{max-width:920px;margin:0 auto;background:#1b1322;border:1px solid #3c2b4a;border-radius:24px;padding:24px}
+    .head{text-align:center;margin-bottom:24px}
+    .brand{font-size:28px;font-weight:800;letter-spacing:.06em;color:#f3c6a5}
+    .sub{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:999px;background:#2d203a;color:#c9c2d1;font-size:13px}
+    .camp{margin-top:10px;font-size:13px;color:#e96ca7;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+    .card{background:#241930;border:1px solid #59436b;border-radius:20px;padding:20px;text-align:center}
+    .pill{display:inline-block;padding:5px 12px;border-radius:999px;background:#3a284c;color:#f5f3f7;font-size:12px;font-weight:700}
+    .pill.admin{background:#f3c6a5;color:#180d1d}
+    h2{margin:14px 0 6px;font-size:22px}
+    p{margin:0 0 14px;font-size:13px;color:#d6cfe0;line-height:1.45}
+    .qr-box{display:inline-flex;align-items:center;justify-content:center;width:220px;height:220px;padding:10px;background:#ffffff;border-radius:16px}
+    .qr-box img,.qr-box canvas{max-width:200px;max-height:200px;display:block}
+    .url{margin-top:12px;font-size:11px;color:#b8aec7;word-break:break-all}
+    .actions{margin-top:22px;text-align:center}
+    button{padding:11px 18px;border-radius:12px;border:0;background:#e96ca7;color:#180d1d;font-weight:700;cursor:pointer}
+    @media print{
+      body{background:#fff;padding:0}
+      .sheet{border:0;background:#fff;color:#111}
+      .card{background:#fff;border:1px solid #ccc;color:#111}
+      .pill{background:#eee;color:#111}
+      .actions{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="head">
+      <div class="brand">MİKAİL HAİR SALON</div>
+      <div class="sub">Damlataş Şubesi · Onaylı Personel: Hüseyin</div>
+      <div class="camp">KAMPANYA: PROTEZ TIRNAK · CANLI GOOGLE SHEETS (v=3)</div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <span class="pill">MÜŞTERİ QR</span>
+        <h2>Damga Kartımı Gör</h2>
+        <p>Müşteriler masadaki karekodu okutup Protez Tırnak damga durumunu görüntüler.</p>
+        <div id="qr-musteri" class="qr-box"></div>
+        <div id="url-musteri" class="url"></div>
+      </div>
+
+      <div class="card">
+        <span class="pill admin">YÖNETİCİ / KASA QR</span>
+        <h2>Hüseyin Damga Paneli</h2>
+        <p>Yalnızca kasa ve Hüseyin’in telefonunda okutun. Damlataş ve Protez Tırnak seçili açılır.</p>
+        <div id="qr-admin" class="qr-box"></div>
+        <div id="url-admin" class="url"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" onclick="window.print()">Standı Yazdır / PDF Kaydet</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script>
+    const base = "https://uzerorhan-ui.github.io/mikail-damga/";
+    const musteriUrl = `${base}musteri.html?sube=Damlata%C5%9F&kampanya=protez-tirnak&v=3`;
+    const adminUrl   = `${base}?sube=Damlata%C5%9F&personel=H%C3%BCseyin&kampanya=protez-tirnak&v=3`;
+
+    document.getElementById("url-musteri").textContent = musteriUrl;
+    document.getElementById("url-admin").textContent = adminUrl;
+
+    function renderQr(elId, text) {
+      const el = document.getElementById(elId);
+      el.innerHTML = "";
+      if (window.QRCode) {
+        new QRCode(el, { text, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+      } else {
+        const img = document.createElement("img");
+        img.alt = "QR Kod";
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=" + encodeURIComponent(text);
+        el.appendChild(img);
+      }
+    }
+
+    renderQr("qr-musteri", musteriUrl);
+    renderQr("qr-admin", adminUrl);
+  </script>
+</body>
+</html>
