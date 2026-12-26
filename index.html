@@ -255,32 +255,3 @@ setInterval(()=>{if(runDue())view()},60000);
 
 
 
-<script>
-(function () {
-  const params = new URLSearchParams(location.search);
-  if (params.get("view") !== "musteri") return;
-  document.documentElement.classList.add("musteri-mod");
-  const style = document.createElement("style");
-  style.textContent = `
-    .musteri-mod input[type="password"],
-    .musteri-mod [data-pin],
-    .musteri-mod .pin-box,
-    .musteri-mod button[data-action="stamp"],
-    .musteri-mod .stamp-btn { display: none !important; }
-  `;
-  document.head.appendChild(style);
-  window.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll("label, div, section, button").forEach(el => {
-      const t = (el.textContent || "").trim();
-      if (t.includes("Personel PIN") || t === "Damga ver" || t === "Kampanya" || t === "Bildirim" || t === "Kayıtlar") {
-        const target = el.closest("label, .field, button") || el;
-        if (target.childElementCount <= 2) target.style.display = "none";
-      }
-    });
-    const sub = document.querySelector("p");
-    if (sub && sub.textContent.includes("Demo:")) {
-      sub.textContent = "Müşteri kart görünümü: Damga sayınızı ve hediye durumunuzu görüntüleyin.";
-    }
-  });
-})();
-</script>
