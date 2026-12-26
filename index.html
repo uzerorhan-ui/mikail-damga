@@ -266,7 +266,7 @@
     }
 
     async function sendAction(payload) {
-      const pinEl = document.getElementById("pin"); const pin = (pinEl.value || "").trim(); if (!pin) { pinEl.focus();
+      const pinEl = document.getElementById("pin"); let pin = (pinEl.value || "").trim(); if (!pin) { const entered = window.prompt("Personel PIN girin:"); if (!entered) { setStatus("PIN girilmedi, islem iptal edildi.", "err"); pinEl.focus(); return; } pin = entered.trim(); pinEl.value = pin; } if (!pin) { pinEl.focus();
         setStatus("İşlem için personel PIN (1234) girin.", "err");
         return;
       }
@@ -325,6 +325,7 @@
   </script>
 </body>
 </html>
+
 
 
 
