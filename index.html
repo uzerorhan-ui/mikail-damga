@@ -542,3 +542,85 @@ setInterval(()=>{if(runDue())view()},60000);
   }
 })();
 </script>
+<script>
+(function () {
+  const API_URL = "https://script.google.com/macros/s/AKfycbz_REPLACE/exec";
+
+  function purgeDemoDom() {
+    document.querySelectorAll("body *").forEach(el => {
+      if (el.closest("#sheets-live-wrap")) return;
+      if (el.children.length > 0) return;
+      const t = (el.textContent || "").trim();
+      if (/\(örnek\)/i.test(t) || /^0500\s*000\s*00\s*0[1-9]/.test(t)) {
+        const box = el.closest("article, .card, .customer-card, .row, .item, li, div");
+        if (box && box !== document.body && !box.querySelector("input, select")) {
+          box.remove();
+        }
+      }
+    });
+  }
+
+  function renderLiveIntoList(cards) {
+    let wrap = document.getElementById("sheets-live-wrap");
+    const anchor = Array.from(document.querySelectorAll("h2, h3, label, div")).find(
+      el => (el.textContent || "").trim() === "Filtre"
+    );
+
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "sheets-live-wrap";
+      wrap.style.cssText = "margin:14px 0;padding:12px;border-radius:14px;background:#241930;border:1px solid #e96ca7";
+      const parent = anchor ? (anchor.closest("section, .panel, .card, div") || document.body) : document.body;
+      parent.appendChild(wrap);
+    }
+
+    if (!cards.length) {
+      wrap.innerHTML = `<div style="color:#f3c6a5;font-weight:700">Canlı Google Sheets bağlı · kartlar sekmesinde satır yok.</div>`;
+      return;
+    }
+
+    wrap.innerHTML = `<div style="font-weight:700;margin-bottom:8px;color:#f3c6a5">Canlı Google Sheets · Protez Tırnak (Hüseyin)</div>` +
+      cards.map(c => `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;margin-bottom:8px;border-radius:12px;background:#181022">
+          <div>
+            <div style="font-weight:700">${c.ad || "-"}</div>
+            <div style="font-size:12px;color:#cfc6dc">${c.tel || ""} · ${c.sube || "Damlataş"} · ${c.damga ?? 0}/${c.hedef ?? 6} damga · ${c.hediye ?? 0} hediye</div>
+          </div>
+          <button type="button" data-sheets-tel="${c.tel || ""}" data-sheets-ad="${c.ad || ""}" style="padding:8px 12px;border-radius:10px;border:0;background:#e96ca7;color:#180d1d;font-weight:700">Damga ver</button>
+        </div>
+      `).join("");
+  }
+
+  async function syncLive() {
+    try {
+      const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
+      const raw = await res.text();
+      if (raw.trim().startsWith("<")) {
+        renderLiveIntoList([]);
+        return;
+      }
+      const data = JSON.parse(raw);
+      const cards = Array.isArray(data.cards) ? data.cards : [];
+      window.__MIKAIL_CARDS__ = cards;
+      purgeDemoDom();
+      renderLiveIntoList(cards);
+    } catch (_) {
+      renderLiveIntoList([]);
+    }
+  }
+
+  const mo = new MutationObserver(() => {
+    if (Array.isArray(window.__MIKAIL_CARDS__)) purgeDemoDom();
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      mo.observe(document.body, { childList: true, subtree: true });
+      syncLive();
+    });
+  } else {
+    mo.observe(document.body, { childList: true, subtree: true });
+    syncLive();
+  }
+})();
+</script>
