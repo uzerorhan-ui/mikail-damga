@@ -255,3 +255,37 @@ setInterval(()=>{if(runDue())view()},60000);
 
 
 
+<script>
+(function () {
+  const p = new URLSearchParams(location.search);
+  const sube = p.get("sube") || "Damlataş";
+  const personel = p.get("personel") || "Hüseyin";
+  const kampanya = p.get("kampanya") || "protez-tirnak";
+
+  function lockAdminControls() {
+    document.querySelectorAll("select").forEach(sel => {
+      const opts = Array.from(sel.options).map(o => o.text.trim());
+      if (opts.includes("Damlataş") && opts.includes("Gold")) {
+        Array.from(sel.options).forEach(o => {
+          if (o.text.trim() !== sube && o.value !== sube) o.remove();
+        });
+        sel.value = sube;
+        sel.disabled = true;
+      }
+      if (opts.includes("Hüseyin")) {
+        sel.value = personel;
+        sel.disabled = true;
+      }
+      if (opts.some(t => /dip boya|protez tırnak/i.test(t)) && kampanya === "protez-tirnak") {
+        const match = Array.from(sel.options).find(o => /protez tırnak/i.test(o.text));
+        if (match) sel.value = match.value;
+      }
+    });
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    lockAdminControls();
+    setTimeout(lockAdminControls, 300);
+  });
+})();
+</script>
