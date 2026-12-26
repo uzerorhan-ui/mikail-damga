@@ -289,3 +289,41 @@ setInterval(()=>{if(runDue())view()},60000);
   });
 })();
 </script>
+<script>
+(function () {
+  const API_URL = "YOUR_EXEC_URL";
+  if (!API_URL || API_URL.startsWith("YOUR_")) return;
+
+  window.mikailSheetsPost = async function (payload) {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    return res.json();
+  };
+
+  document.addEventListener("click", async (ev) => {
+    const btn = ev.target.closest("button");
+    if (!btn) return;
+    const label = (btn.textContent || "").trim().toLowerCase();
+    if (!label.includes("damga ver") && !label.includes("hediye")) return;
+
+    const card = btn.closest("[data-tel], .card, article, li, div");
+    const text = card ? card.innerText : "";
+    const telMatch = text.match(/0?\d{10,11}/);
+    const tel = (card && card.dataset && card.dataset.tel) || (telMatch ? telMatch[0] : "5377650208");
+    const pin = prompt("Personel PIN (Hüseyin):");
+    if (!pin) return;
+
+    const action = label.includes("hediye") ? "redeem" : "stamp";
+    try {
+      const out = await window.mikailSheetsPost({ pin, tel, action, sube: "Damlataş", kampanya: "Protez Tırnak" });
+      alert(out.ok ? `Güncellendi: ${out.damga}/${out.hedef} damga` : (out.error || "Hata"));
+      location.reload();
+    } catch (e) {
+      alert("Bağlantı hatası: " + e.message);
+    }
+  });
+})();
+</script>
