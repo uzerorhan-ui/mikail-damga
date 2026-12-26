@@ -68,8 +68,8 @@
     h2 { margin: 14px 0 6px; font-size: 22px; }
     p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
     .qr-box {
-      width: 220px;
-      height: 220px;
+      width: 228px;
+      height: 228px;
       margin: 0 auto 14px;
       padding: 12px;
       border-radius: 16px;
@@ -122,10 +122,10 @@
   </div>
 
   <script>
-    const customerUrl = "https://uzerorhan-ui.github.io/mikail-damga/?sube=Damlata%C5%9F&kampanya=protez-tirnak&v=21";
-    const adminUrl    = "https://uzerorhan-ui.github.io/mikail-damga/?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=21";
+    const customerUrl = "https://uzerorhan-ui.github.io/mikail-damga/musteri.html?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=23";
+    const adminUrl    = "https://uzerorhan-ui.github.io/mikail-damga/?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=23";
 
-    const makeQr = (u) => `https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=4&data=${encodeURIComponent(u)}`;
+    const makeQr = (u) => `https://api.qrserver.com/v1/create-qr-code/?size=400x400&margin=6&data=${encodeURIComponent(u)}`;
 
     document.getElementById("url-customer").textContent = customerUrl;
     document.getElementById("url-admin").textContent = adminUrl;
