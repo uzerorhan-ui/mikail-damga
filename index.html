@@ -679,3 +679,29 @@ setInterval(()=>{if(runDue())view()},60000);
   new MutationObserver(cleanOrphanButtons).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
+<script>
+(function () {
+  function nukeOrphanRows() {
+    document.querySelectorAll("button, select, summary").forEach(el => {
+      if (el.closest("#sheets-live-wrap")) return;
+      const t = (el.textContent || "").trim();
+      if (
+        t === "Damga ver" ||
+        t === "Hediyeyi kullandır" ||
+        t.includes("İzinler ve bilgiler") ||
+        (el.tagName === "SELECT" && Array.from(el.options || []).some(o => (o.textContent || "").includes("Dip boya")))
+      ) {
+        const row = el.closest("article, li, .card, .item, .row, details") || el.parentElement;
+        if (row && row !== document.body && !row.querySelector("input[type='text'], input[type='tel'], input[type='password']")) {
+          row.style.setProperty("display", "none", "important");
+        }
+        el.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  nukeOrphanRows();
+  new MutationObserver(nukeOrphanRows).observe(document.body, { childList: true, subtree: true });
+  setInterval(nukeOrphanRows, 500);
+})();
+</script>
