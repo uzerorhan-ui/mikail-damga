@@ -624,3 +624,41 @@ setInterval(()=>{if(runDue())view()},60000);
   }
 })();
 </script>
+<style>
+  [data-demo="true"], .demo-card, .example-card { display: none !important; }
+</style>
+<script>
+(function () {
+  function hideDemoNow() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const hits = [];
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      if (/\(örnek\)|0500\s*000\s*00\s*0[1-9]/i.test(n.nodeValue || "")) {
+        hits.push(n.parentElement);
+      }
+    }
+    hits.forEach(el => {
+      if (!el || el.closest("#sheets-live-wrap")) return;
+      const card = el.closest("article, li, .card, .item, .row, div");
+      if (card && card !== document.body && !card.querySelector("select, input[type='password']")) {
+        card.style.setProperty("display", "none", "important");
+      }
+    });
+
+    const preview = document.querySelector("aside, .preview, .phone, .mockup");
+    if (preview && /\(örnek\)/i.test(preview.textContent || "")) {
+      preview.querySelectorAll("*").forEach(el => {
+        if (el.children.length === 0 && /\(örnek\)/i.test(el.textContent || "")) {
+          el.textContent = "Canlı müşteri bekleniyor";
+        }
+      });
+    }
+  }
+
+  hideDemoNow();
+  const mo = new MutationObserver(hideDemoNow);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+  setInterval(hideDemoNow, 800);
+})();
+</script>
