@@ -322,6 +322,66 @@
     document.getElementById("btn-refresh").addEventListener("click", loadCards);
 
     loadCards();
+  
+    function normalizeWaPhone(raw) {
+      let d = String(raw || "").replace(/\D/g, "");
+      if (d.startsWith("00")) d = d.slice(2);
+      if (d.startsWith("0")) d = "90" + d.slice(1);
+      if (d.length === 10 && d.startsWith("5")) d = "90" + d;
+      return d;
+    }
+    function buildWhatsAppUrl(card) {
+      const phone = normalizeWaPhone(card.telefon || card.phone || card.tel || "");
+      const ad = card.ad || card.name || "M??teri";
+      const damga = Number(card.damga || 0);
+      const hediye = Number(card.hediye || 0);
+      const params = new URLSearchParams(location.search);
+      const sube = params.get("sube") || "Damlata?";
+      const personel = params.get("personel") || "Mikail";
+      const kampanya = (params.get("kampanya") || "protez-tirnak").replace(/-/g, " ");
+      const cardLink = "https://uzerorhan-ui.github.io/mikail-damga/musteri.html"
+        + "?sube=" + encodeURIComponent(sube)
+        + "&personel=" + encodeURIComponent(personel)
+        + "&kampanya=" + encodeURIComponent(params.get("kampanya") || "protez-tirnak")
+        + "&v=26";
+      const msg = "Merhaba " + ad + ", Mikail Hair Salon (" + sube + ") "
+        + kampanya + " kampanyas?nda ?u an " + damga + " / 6 damgan?z var ("
+        + hediye + " hediye kullan?ld?). Kart?n?z: " + cardLink;
+      return phone
+        ? "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg)
+        : "https://wa.me/?text=" + encodeURIComponent(msg);
+    }
+  </script>
+<script>
+    (function attachWaButtons() {
+      function run() {
+        document.querySelectorAll("[data-phone], tr[data-tel], .card-row, .customer-row, tr").forEach((row) => {
+          if (row.querySelector(".wa-send-btn")) return;
+          const cells = row.querySelectorAll("td");
+          if (cells.length < 2) return;
+          const text = row.innerText || "";
+          const mPhone = text.match(/(?:\+?90|0)?\s*5\d{2}\s*\d{3}\s*\d{2}\s*\d{2}/);
+          const mDamga = text.match(/(\d)\s*\/\s*6/);
+          if (!mPhone && !mDamga) return;
+          const targetCell = cells[cells.length - 1];
+          const a = document.createElement("a");
+          a.className = "wa-send-btn";
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = "WhatsApp'ta G?nder";
+          a.style.cssText = "display:inline-block;margin-left:6px;padding:6px 10px;border-radius:8px;background:#25d366;color:#0b1911;font-weight:700;font-size:12px;text-decoration:none;";
+          a.href = buildWhatsAppUrl({
+            telefon: mPhone ? mPhone[0] : "",
+            damga: mDamga ? Number(mDamga[1]) : 0
+          });
+          targetCell.appendChild(a);
+        });
+      }
+      const obs = new MutationObserver(run);
+      obs.observe(document.body, { childList: true, subtree: true });
+      window.addEventListener("DOMContentLoaded", run);
+      setTimeout(run, 800);
+    })();
   </script>
 </body>
 </html>
