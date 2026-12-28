@@ -2,95 +2,160 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Mikail Hair Salon — Damlataş Damga Kartım</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mikail Hair Salon — Damga Kartı</title>
   <style>
-    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#120d16;color:#f5f3f7;padding:24px}
-    .wrap{max-width:480px;margin:0 auto;background:#1d1624;border:1px solid #352942;border-radius:20px;padding:24px}
-    .badge{display:inline-block;padding:6px 12px;border-radius:999px;background:#2d203a;color:#f3a8c8;font-size:13px;font-weight:600}
-    h1{margin:14px 0 6px;font-size:24px}
-    p{margin:0 0 18px;color:#c9c2d1;font-size:14px;line-height:1.5}
-    .meta{font-size:12px;color:#a89eb3;margin-bottom:14px}
-    input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid #433452;background:#120d16;color:#fff;font-size:15px}
-    .card{margin-top:16px;padding:18px;border-radius:16px;background:#261c30}
-    .dots{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-    .dot{width:22px;height:22px;border-radius:999px;background:#433452}
-    .dot.on{background:#e96ca7}
+    :root {
+      --bg: #140d1d;
+      --panel: #221633;
+      --card: #2c1d42;
+      --line: #5b437a;
+      --text: #f7f4fb;
+      --muted: #cfc4de;
+      --pink: #e96ca7;
+      --gold: #f3c6a5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+    }
+    h1 { margin: 0 0 10px; font-size: 26px; line-height: 1.15; }
+    .meta {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #372452;
+      color: var(--gold);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .staff { margin: 14px 0 10px; font-size: 14px; color: var(--muted); }
+    .search {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #170f24;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+    }
+    .box {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .lock { text-align: center; color: var(--muted); padding: 10px 4px; }
+    .lock strong { display: block; color: var(--text); font-size: 17px; margin-bottom: 6px; }
+    .dots { display: flex; gap: 8px; margin: 14px 0 8px; }
+    .dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #473361;
+      border: 1px solid #755999;
+    }
+    .dot.on { background: var(--pink); border-color: var(--pink); }
+    .status { margin-top: 12px; font-size: 12px; color: var(--muted); text-align: center; }
   </style>
 </head>
 <body>
-  
-  </div>
+  <main class="wrap">
+    <h1>Mikail Hair Salon — Damga Kartı</h1>
+    <div class="meta" id="meta-badge">Şube: Damlataş · Kampanya: Protez Tırnak</div>
+    <div class="staff" id="staff-line">Onaylı Personel: Mikail</div>
+
+    <input id="phone-search" class="search" type="tel" inputmode="numeric"
+      placeholder="Telefon numaranızı yazın (5xxxxxxxx)" autocomplete="off" />
+
+    <section id="cards" class="box">
+      <div class="lock">
+        <strong>Kartınızı bulmak için telefon numaranızı girin.</strong>
+        Gizliliğiniz için diğer müşterilerin bilgileri gösterilmez.
+      </div>
+    </section>
+
+    <div id="status" class="status">Bağlanıyor...</div>
+  </main>
+
   <script>
-    const demoCards = [
-      { ad: "", tel: "", damga: 2, hedef: 6, hediye: 0 },
-      { ad: "Elif (örnek)", tel: "0500 000 00 02", damga: 5, hedef: 6, hediye: 1 }
-    ];
-    function render(q = "") {
-      const term = q.trim().toLowerCase();
-      const item = demoCards.find(c => !term || c.ad.toLowerCase().includes(term) || c.tel.includes(term)) || demoCards[0];
-      const dots = Array.from({ length: item.hedef }, (_, i) => `<span class="dot ${i < item.damga ? "on" : ""}"></span>`).join("");
-      document.getElementById("result").innerHTML = `
-        <strong>${item.ad}</strong>
-        <div style="color:#c9c2d1;font-size:13px;margin-top:4px">${item.tel} · ${item.hediye} hediye kullandı · Protez Tırnak</div>
-        <div class="dots">${dots}</div>
-        <div style="font-size:14px">${item.damga} / ${item.hedef} damga</div>
-      `;
+    const API_URL = "https://script.google.com/macros/s/AKfycbyiicYKTwadTztclXkMoTrRoVp_-btM_akmyZ_PRpIzKFk5v7qNTKD51HWK5B8DqYDp/exec";
+    const params = new URLSearchParams(location.search);
+    const sube = params.get("sube") || "Damlataş";
+    const personel = params.get("personel") || "Mikail";
+    const kampanya = params.get("kampanya") || "protez-tirnak";
+
+    document.getElementById("meta-badge").textContent =
+      `Şube: ${sube} · Kampanya: ${kampanya.replace(/-/g, " ")}`; document.getElementById("staff-line").textContent = `Onaylı Personel: ${personel}`;
+
+    let allCards = [];
+    const normPhone = (v) => String(v || "").replace(/\D/g, "").slice(-10);
+
+    function render() {
+      const container = document.getElementById("cards");
+      const digits = normPhone(document.getElementById("phone-search").value);
+      if (digits.length < 7) {
+        container.innerHTML =
+          '<div class="lock"><strong>Kartınızı bulmak için telefon numaranızı girin.</strong>Gizliliğiniz için diğer müşterilerin bilgileri gösterilmez.</div>';
+        return;
+      }
+
+      const match = allCards.find((c) => normPhone(c.telefon || c.phone || c.tel) === digits);
+      if (!match) {
+        container.innerHTML =
+          '<div class="lock"><strong>Kayıt bulunamadı.</strong>Numaranızı kontrol edin veya kasadaki personele danışın.</div>';
+        return;
+      }
+
+      const ad = match.ad || match.name || "Müşteri";
+      const tel = match.telefon || match.phone || "";
+      const damga = Number(match.damga || 0);
+      const hediye = Number(match.hediye || 0);
+      const dots = Array.from({ length: 6 }, (_, i) =>
+        `<span class="dot ${i < damga ? "on" : ""}"></span>`
+      ).join("");
+
+      container.innerHTML =
+        `<div style="font-size:20px;font-weight:800">${ad}</div>` +
+        `<div style="color:#cfc4de;margin-top:4px">${tel} ·${hediye} hediye kullandı</div>` +
+        `<div class="dots">${dots}</div>` +
+        `<div style="font-weight:700">${damga} / 6 damga</div>`;
     }
-    document.getElementById("search").addEventListener("input", e => render(e.target.value));
-    render();
+
+    async function syncCards() {
+      const statusEl = document.getElementById("status");
+      try {
+        const res = await fetch(`${API_URL}?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.cards)) {
+          allCards = data.cards;
+          statusEl.textContent = "Canlı kart sistemi aktif";
+          render();
+        } else {
+          statusEl.textContent = "Canlı veri alınamadı";
+        }
+      } catch (err) {
+        statusEl.textContent = "Bağlantı kontrol ediliyor...";
+      }
+    }
+
+    document.getElementById("phone-search").addEventListener("input", render);
+    syncCards();
+    setInterval(syncCards, 15000);
   </script>
 </body>
 </html>
-
-
-
-<script>
-(function () {
-  const API_URL = "https://script.google.com/macros/s/AKfycbyiicYKTwadTztclXkMoTrRoVp_-btM_akmyZ_PRpIzKFk5v7qNTKD51HWK5B8DqYDp/exec";
-  const params = new URLSearchParams(location.search);
-  const sube = (params.get("sube") || "Damlataş").toLowerCase();
-  const kampanya = (params.get("kampanya") || "protez-tirnak").replace(/-/g, " ").toLowerCase();
-
-  function renderCards(list) {
-  const qInput = document.querySelector('input[type="search"], input[type="text"], #search, #q');
-  const rawQ = (qInput ? qInput.value : "").trim().toLowerCase();
-  const digitsQ = rawQ.replace(/\D/g, "");
-  const container = document.getElementById("cards") || document.getElementById("sheets-live-cards");
-  if (!container) return;
-
-  if (!rawQ && !digitsQ) {
-    container.innerHTML = '<div class="muted" style="padding:14px;text-align:center;">Kartınızı görmek için telefon numaranızı (veya adınızı) yazın.</div>';
-    return;
-  }
-
-  const normPhone = (p) => String(p || "").replace(/\D/g, "").slice(-10);
-  const filtered = (Array.isArray(list) ? list : []).filter((c) => {
-    const name = String(c.ad || c.name || c.musteri || "").toLowerCase();
-    const phone = normPhone(c.telefon || c.phone || c.tel);
-    const byPhone = digitsQ.length >= 4 && phone.includes(digitsQ.slice(-10));
-    const byName = rawQ.length >= 2 && name.includes(rawQ);
-    return byPhone || byName;
-  });
-
-  if (!filtered.length) {
-    container.innerHTML = '<div class="muted" style="padding:14px;text-align:center;">Eşleşen kart bulunamadı.</div>';
-    return;
-  }
-
-  container.innerHTML = filtered.slice(0, 1).map((c) => {
-    const ad = c.ad || c.name || "";
-    const tel = c.telefon || c.phone || "";
-    const damga = Number(c.damga || 0);
-    const hediye = Number(c.hediye || 0);
-    const kampanya = c.kampanya || "Protez Tırnak";
-    const dots = Array.from({ length: 6 }, (_, i) =>
-      `<span class="dot ${i < damga ? "on" : ""}"></span>`
-    ).join("");
-    return `<div class="card"><strong>${ad}</strong><div>${tel} · ${hediye} hediye kullandı · ${kampanya}</div><div class="dots">${dots}</div><div>${damga} / 6 damga</div></div>`;
-  }).join("");
-})();
-</script>
-
-
-
