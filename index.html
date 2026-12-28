@@ -352,38 +352,80 @@
         : "https://wa.me/?text=" + encodeURIComponent(msg);
     }
   </script>
+
 <script>
-    (function attachWaButtons() {
-      function run() {
-        document.querySelectorAll("[data-phone], tr[data-tel], .card-row, .customer-row, tr").forEach((row) => {
-          if (row.querySelector(".wa-send-btn")) return;
-          const cells = row.querySelectorAll("td");
-          if (cells.length < 2) return;
-          const text = row.innerText || "";
-          const mPhone = text.match(/(?:\+?90|0)?\s*5\d{2}\s*\d{3}\s*\d{2}\s*\d{2}/);
-          const mDamga = text.match(/(\d)\s*\/\s*6/);
-          if (!mPhone && !mDamga) return;
-          const targetCell = cells[cells.length - 1];
-          const a = document.createElement("a");
-          a.className = "wa-send-btn";
-          a.target = "_blank";
-          a.rel = "noopener";
-          a.textContent = "WhatsApp'ta G?nder";
-          a.style.cssText = "display:inline-block;margin-left:6px;padding:6px 10px;border-radius:8px;background:#25d366;color:#0b1911;font-weight:700;font-size:12px;text-decoration:none;";
-          a.href = buildWhatsAppUrl({
-            telefon: mPhone ? mPhone[0] : "",
-            damga: mDamga ? Number(mDamga[1]) : 0
-          });
-          targetCell.appendChild(a);
-        });
+(function mountWaButtons() {
+  const CARD_LINK = "https://uzerorhan-ui.github.io/mikail-damga/musteri.html?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=26";
+
+  function normWa(raw) {
+    let d = String(raw || "").replace(/\D/g, "");
+    if (d.startsWith("00")) d = d.slice(2);
+    if (d.startsWith("0")) d = "90" + d.slice(1);
+    if (d.length === 10 && d.startsWith("5")) d = "90" + d;
+    return d;
+  }
+
+  function inject() {
+    const candidates = Array.from(document.querySelectorAll("tr, li, article, section > div, .card, .row, [class*='item'], [class*='row']"));
+    candidates.forEach((el) => {
+      if (el.closest(".wa-skip")) return;
+      if (el.querySelector(":scope > .wa-send-btn, .wa-send-btn")) {
+        const txt = el.innerText || "";
+        if (!/\d\s*\/\s*6/.test(txt) && !/5\d{9}/.test(txt.replace(/\D/g, ""))) return;
       }
-      const obs = new MutationObserver(run);
-      obs.observe(document.body, { childList: true, subtree: true });
-      window.addEventListener("DOMContentLoaded", run);
-      setTimeout(run, 800);
-    })();
-  </script>
+      const text = (el.innerText || "").trim();
+      const digitsOnly = text.replace(/\D/g, "");
+      const hasStamp = /(\d+)\s*\/\s*6/.test(text);
+      const phoneMatch = digitsOnly.match(/(?:90)?5\d{9}/);
+      if (!hasStamp && !phoneMatch) return;
+
+      // En icteki kart/satiri sec (icinde baska eslesen kart varsa atla)
+      const hasNestedMatch = candidates.some((child) => {
+        if (child === el || !el.contains(child)) return false;
+        const ct = (child.innerText || "").trim();
+        return /(\d+)\s*\/\s*6/.test(ct) || /(?:90)?5\d{9}/.test(ct.replace(/\D/g, ""));
+      });
+      if (hasNestedMatch) return;
+
+      const stampMatch = text.match(/(\d+)\s*\/\s*6/);
+      const giftMatch = text.match(/(\d+)\s*hediye/i);
+      const nameLine = text.split("\n").map((s) => s.trim()).find((s) => s && !/\d\s*\/\s*6/.test(s) && !/5\d{2}/.test(s)) || "M??teri";
+      const damga = stampMatch ? stampMatch[1] : "0";
+      const hediye = giftMatch ? giftMatch[1] : "0";
+      const waPhone = phoneMatch ? normWa(phoneMatch[0]) : "";
+
+      const msg = "Merhaba " + nameLine + ", Mikail Hair Salon (Damlata?) Protez T?rnak kampanyas?nda ?u an "
+        + damga + " / 6 damgan?z var (" + hediye + " hediye kullan?ld?). Kart?n?z: " + CARD_LINK;
+      const href = waPhone
+        ? "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(msg)
+        : "https://wa.me/?text=" + encodeURIComponent(msg);
+
+      let btn = el.querySelector("a.wa-send-btn");
+      if (!btn) {
+        btn = document.createElement("a");
+        btn.className = "wa-send-btn";
+        btn.target = "_blank";
+        btn.rel = "noopener";
+        btn.textContent = "WhatsApp'ta G?nder";
+        btn.style.cssText = "display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:8px 12px;border-radius:10px;background:#25d366;color:#0b1911;font-weight:700;font-size:12px;text-decoration:none;";
+        const actionBtn = Array.from(el.querySelectorAll("button")).find((b) => /damga/i.test(b.textContent || ""));
+        if (actionBtn && actionBtn.parentElement) {
+          actionBtn.insertAdjacentElement("afterend", btn);
+        } else {
+          el.appendChild(btn);
+        }
+      }
+      btn.href = href;
+    });
+  }
+
+  new MutationObserver(inject).observe(document.body, { childList: true, subtree: true });
+  setTimeout(inject, 400);
+  setTimeout(inject, 1500);
+})();
+</script>
 </body>
+
 </html>
 
 
