@@ -114,7 +114,7 @@
       <section class="card">
         <span class="pill admin">YÖNETİCİ / PERSONEL QR</span>
         <h2>Damga Ver &amp; Panel</h2>
-        <p>Mikail için canlı paneli açar. Damga ver ve Hediye kullan işlemlerinde PIN istenir.</p>
+        <p>Mikail için canlı paneli açar. Damga ver ve Hediye kullan işlemlerinde PIN (1234) istenir.</p>
         <div class="qr-box"><img id="qr-admin" alt="Yönetici QR Kodu" /></div>
         <div class="url" id="url-admin"></div>
       </section>
@@ -122,8 +122,8 @@
   </div>
 
   <script>
-    const customerUrl = "https://uzerorhan-ui.github.io/mikail-damga/musteri.html?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=25";
-    const adminUrl    = "https://uzerorhan-ui.github.io/mikail-damga/?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=25";
+    const customerUrl = "https://uzerorhan-ui.github.io/mikail-damga/musteri.html?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=26";
+    const adminUrl    = "https://uzerorhan-ui.github.io/mikail-damga/?sube=Damlata%C5%9F&personel=Mikail&kampanya=protez-tirnak&v=26";
 
     const makeQr = (u) => `https://api.qrserver.com/v1/create-qr-code/?size=420x420&margin=6&data=${encodeURIComponent(u)}`;
 
@@ -134,4 +134,3 @@
   </script>
 </body>
 </html>
-
